@@ -71,7 +71,7 @@ export function SignupForm() {
         </label>
         <div className="flex h-12 rounded-xl border border-line bg-white focus-within:ring-2 focus-within:ring-accent-electric focus-within:border-transparent transition-shadow overflow-hidden">
           <span className="flex items-center px-4 text-sm text-mute-alt border-r border-line bg-surface-low select-none whitespace-nowrap">
-            mylinqs.ng/
+            {(process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/^https?:\/\//, "") || "mylinqs.vercel.app"}/
           </span>
           <input
             id="username"

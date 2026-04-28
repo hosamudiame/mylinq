@@ -2,6 +2,7 @@ import { ExternalLink, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/require-user";
 import { createClient } from "@/lib/supabase/server";
+import { PUBLIC_HOST } from "@/lib/constants";
 import { SignOutButton } from "./_components/signout-button";
 import { DashboardNav } from "./_components/dashboard-nav";
 import { MobileNav } from "./_components/mobile-nav";
@@ -69,7 +70,7 @@ export default async function DashboardLayout({
                 )}
               </div>
               {username && (
-                <p className="text-xs text-mute truncate">mylinqs.ng/{username}</p>
+                <p className="text-xs text-mute truncate">{PUBLIC_HOST}/{username}</p>
               )}
             </div>
             <ChevronRight className="h-4 w-4 text-mute-alt group-hover/id:text-ink transition-colors shrink-0" />

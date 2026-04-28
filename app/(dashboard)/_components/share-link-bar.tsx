@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { Check, Copy, ExternalLink } from "lucide-react";
+import { PUBLIC_URL, PUBLIC_HOST } from "@/lib/constants";
 
 export function ShareLinkBar({ username }: { username: string }) {
   const [copied, setCopied] = useState(false);
-  const url = `mylinqs.ng/${username}`;
-  const fullUrl = `https://mylinqs.ng/${username}`;
+  const url = `${PUBLIC_HOST}/${username}`;
+  const fullUrl = `${PUBLIC_URL}/${username}`;
 
   function copyLink() {
     navigator.clipboard.writeText(fullUrl).then(() => {

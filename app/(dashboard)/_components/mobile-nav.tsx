@@ -95,7 +95,7 @@ export function MobileNav({ initial, username, displayName }: MobileNavProps) {
                   </div>
                   {username && (
                     <p className="text-xs font-medium text-mute truncate uppercase tracking-widest mt-1">
-                      mylinqs.ng/{username}
+                      {(process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/^https?:\/\//, "") || "mylinqs.vercel.app"}/{username}
                     </p>
                   )}
                 </div>

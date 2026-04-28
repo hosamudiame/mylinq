@@ -8,3 +8,5 @@ export const PRO_PLAN_ANALYTICS_DAYS = 365;
 
 export const PUBLIC_URL =
   process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+
+export const PUBLIC_HOST = PUBLIC_URL.replace(/^https?:\/\//, "");

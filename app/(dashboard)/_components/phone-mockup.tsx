@@ -38,7 +38,7 @@ export function PhoneMockup({ username }: PhoneMockupProps) {
         <div className="flex items-center gap-2.5 px-4 min-w-0">
           <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
           <span className="text-[13px] font-bold text-ink truncate tracking-tight">
-            mylinqs.ng/{username}
+            {PUBLIC_URL.replace(/^https?:\/\//, "")}/{username}
           </span>
         </div>
         <div className="flex items-center gap-0.5 shrink-0">
