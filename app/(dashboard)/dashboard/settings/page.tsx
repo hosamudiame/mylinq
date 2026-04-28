@@ -29,6 +29,7 @@ export default function SettingsPage() {
   const supabase = createClient();
 
   async function handleResetPassword() {
+    // Re-verify user to ensure fresh email string for TypeScript
     const { data: { user } } = await supabase.auth.getUser();
     const email = user?.email;
     if (!email) return;
