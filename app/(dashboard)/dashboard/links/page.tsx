@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { FREE_PLAN_LINK_LIMIT } from "@/lib/constants";
 import { AddLinkDialog } from "./add-link-dialog";
 import { LinkList } from "./_components/link-list";
+import { ShareLinkBar } from "../../_components/share-link-bar";
 
 export const metadata: Metadata = { title: "Links" };
 
@@ -13,7 +14,7 @@ export default async function LinksPage() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("plan")
+    .select("plan, username")
     .eq("id", user.id)
     .single();
 
@@ -51,7 +52,15 @@ export default async function LinksPage() {
           </p>
         </div>
       ) : (
-        <LinkList initialLinks={links!} plan={profile?.plan ?? "free"} />
+        <>
+          <LinkList initialLinks={links!} plan={profile?.plan ?? "free"} />
+          
+          {profile?.username && (
+            <div className="lg:hidden pb-20">
+              <ShareLinkBar username={profile.username} />
+            </div>
+          )}
+        </>
       )}
     </div>
   );

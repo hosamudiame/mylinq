@@ -10,22 +10,17 @@ interface PreviewSidebarProps {
 
 export function PreviewSidebar({ username }: PreviewSidebarProps) {
   const pathname = usePathname();
-  const [isDesktop, setIsDesktop] = useState(false);
-  const showPreview = pathname === "/dashboard/links" || pathname === "/dashboard/appearance";
+  
+  // Matches /dashboard/links or /dashboard/appearance (and sub-paths)
+  const showPreview = pathname.startsWith("/dashboard/links") || pathname.startsWith("/dashboard/appearance");
 
-  useEffect(() => {
-    // Check if we are on desktop on mount and when window resizes
-    const checkSize = () => setIsDesktop(window.innerWidth >= 1280);
-    checkSize();
-    window.addEventListener("resize", checkSize);
-    return () => window.removeEventListener("resize", checkSize);
-  }, []);
-
-  if (!showPreview || !isDesktop) return null;
+  if (!showPreview) return null;
 
   return (
-    <aside className="hidden xl:flex w-[500px] shrink-0 border-l border-line/60 bg-zinc-50/50 items-center justify-center p-12 sticky top-0 h-screen overflow-hidden no-scrollbar">
-      <PhoneMockup username={username} />
+    <aside className="hidden lg:flex w-[400px] xl:w-[500px] shrink-0 border-l border-line bg-zinc-50/30 items-center justify-center p-4 xl:p-8 sticky top-0 h-screen overflow-hidden">
+      <div className="w-full h-full max-w-sm">
+        <PhoneMockup username={username} />
+      </div>
     </aside>
   );
 }

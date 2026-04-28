@@ -15,10 +15,12 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const supabase = await createClient();
-  const [user, { data: profile }] = await Promise.all([
-    requireUser(),
-    supabase.from("profiles").select("username, display_name, plan").maybeSingle(),
-  ]);
+  const user = await requireUser();
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("username, display_name, plan")
+    .eq("id", user.id)
+    .single();
 
   if (!user) return null;
 

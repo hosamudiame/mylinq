@@ -1,15 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { 
-  ShieldCheck, 
-  Lock, 
+import {
+  ShieldCheck,
   AlertTriangle,
   Bell,
   Camera,
   PlayCircle,
   Music,
-  Share2
+  Share2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/browser";
@@ -94,23 +93,23 @@ export default function SettingsPage() {
             <Share2 className="h-5 w-5 text-ink" />
             <h2 className="font-space font-semibold text-ink" style={{ letterSpacing: "-0.02em" }}>Integrations</h2>
           </div>
-          <div className="p-6">
-            <p className="text-sm text-mute mb-6 px-2">
+          <div className="p-3 sm:p-6">
+            <p className="hidden sm:block text-sm text-mute mb-6 px-2">
               Display your social content, compare your analytics, create shoppable posts, and auto-reply to comments.
             </p>
-            <div className="grid gap-3">
+            <div className="grid gap-2 sm:gap-3">
               {integrations.map((app) => (
-                <div key={app.name} className="flex items-center justify-between p-4 bg-zinc-50/30 border border-line/50 rounded-xl">
-                  <div className="flex items-center gap-4 min-w-0">
-                    <div className={`w-10 h-10 rounded-lg ${app.bg} ${app.color} flex items-center justify-center border border-line/20 shrink-0`}>
-                      <app.icon className="h-5 w-5" />
+                <div key={app.name} className="flex items-center justify-between gap-3 p-3 sm:p-4 bg-zinc-50/30 border border-line/50 rounded-xl">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg ${app.bg} ${app.color} flex items-center justify-center border border-line/20 shrink-0`}>
+                      <app.icon className="h-4 w-4" />
                     </div>
                     <div className="flex flex-col min-w-0">
-                      <span className="text-sm font-semibold text-ink truncate">{app.name}</span>
-                      <span className="text-[11px] text-mute truncate">{app.description}</span>
+                      <span className="text-sm font-semibold text-ink">{app.name}</span>
+                      <span className="hidden sm:block text-[11px] text-mute">{app.description}</span>
                     </div>
                   </div>
-                  <button className="h-8 px-4 bg-white border border-line rounded-lg text-[12px] font-bold text-ink hover:border-ink transition-all active:scale-95 shrink-0">
+                  <button className="h-8 px-3 sm:px-4 bg-white border border-line rounded-lg text-[12px] font-bold text-ink hover:border-ink transition-all active:scale-95 shrink-0">
                     Connect
                   </button>
                 </div>
@@ -126,20 +125,20 @@ export default function SettingsPage() {
             <h2 className="font-space font-semibold text-ink" style={{ letterSpacing: "-0.02em" }}>Account Security</h2>
           </div>
           <div className="divide-y divide-line">
-            <div className="flex items-center justify-between px-8 py-5 transition-colors hover:bg-zinc-50/30">
+            <div className="flex items-center justify-between px-4 sm:px-8 py-5 transition-colors hover:bg-zinc-50/30">
               <div className="flex flex-col">
                 <span className="text-sm font-semibold text-mute">Password</span>
                 <span className="text-[13px] font-bold text-ink">Update your security</span>
               </div>
-              <button 
+              <button
                 onClick={handleResetPassword}
                 disabled={pending}
-                className="h-8 px-4 bg-white border border-line rounded-lg text-[12px] font-bold text-ink hover:border-ink transition-all active:scale-95 disabled:opacity-50"
+                className="h-8 px-4 bg-white border border-line rounded-lg text-[12px] font-bold text-ink hover:border-ink transition-all active:scale-95 disabled:opacity-50 shrink-0"
               >
                 Change
               </button>
             </div>
-            <div className="flex items-center justify-between px-8 py-5 transition-colors hover:bg-zinc-50/30">
+            <div className="flex items-center justify-between px-4 sm:px-8 py-5 transition-colors hover:bg-zinc-50/30">
               <div className="flex flex-col">
                 <span className="text-sm font-semibold text-mute">Two-Factor Auth</span>
                 <span className="text-[13px] font-bold text-ink">Extra protection</span>
@@ -156,11 +155,11 @@ export default function SettingsPage() {
             <h2 className="font-space font-semibold text-ink" style={{ letterSpacing: "-0.02em" }}>Preferences</h2>
           </div>
           <div className="divide-y divide-line">
-            <div className="flex items-center justify-between px-8 py-5 transition-colors hover:bg-zinc-50/30">
+            <div className="flex items-center justify-between px-4 sm:px-8 py-5 transition-colors hover:bg-zinc-50/30">
               <span className="text-sm font-semibold text-mute">Marketing Emails</span>
               <Switch defaultChecked />
             </div>
-            <div className="flex items-center justify-between px-8 py-5 transition-colors hover:bg-zinc-50/30">
+            <div className="flex items-center justify-between px-4 sm:px-8 py-5 transition-colors hover:bg-zinc-50/30">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-semibold text-mute">Show mylinqs Branding</span>
                 <span className="text-[9px] font-bold uppercase tracking-wider text-accent-electric bg-accent-tint px-1.5 py-0.5 rounded">Pro</span>
@@ -176,7 +175,7 @@ export default function SettingsPage() {
             <AlertTriangle className="h-5 w-5 text-red-600" />
             <h2 className="font-space font-semibold text-red-600" style={{ letterSpacing: "-0.02em" }}>Danger Zone</h2>
           </div>
-          <div className="px-8 py-6 flex items-center justify-between">
+          <div className="px-4 sm:px-8 py-6 flex items-center justify-between">
             <div className="flex flex-col">
               <span className="text-sm font-semibold text-red-600">Delete Account</span>
               <span className="text-[13px] text-mute">Irreversible account removal</span>

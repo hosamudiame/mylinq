@@ -9,7 +9,7 @@ interface DashboardContentProps {
 
 export function DashboardContent({ children }: DashboardContentProps) {
   const pathname = usePathname();
-  const showPreview = pathname === "/dashboard/links" || pathname === "/dashboard/appearance";
+  const showPreview = pathname.startsWith("/dashboard/links") || pathname.startsWith("/dashboard/appearance");
 
   return (
     <main className="flex-1 px-5 py-7 md:pl-10 md:pr-12 md:py-10 w-full overflow-y-auto bg-white no-scrollbar">

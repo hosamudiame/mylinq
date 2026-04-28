@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/supabase/require-user";
 import { createClient } from "@/lib/supabase/server";
-
 import { ProBanner } from "../../_components/pro-banner";
+import { ShareLinkBar } from "../../_components/share-link-bar";
 
 export const metadata: Metadata = { title: "Appearance" };
 
@@ -11,7 +11,7 @@ export default async function AppearancePage() {
   const supabase = await createClient();
   const { data: profile } = await supabase
     .from("profiles")
-    .select("display_name, bio, avatar_url, theme, plan")
+    .select("display_name, bio, avatar_url, theme, plan, username")
     .eq("id", user.id)
     .single();
 
@@ -50,6 +50,13 @@ export default async function AppearancePage() {
           <p className="text-sm text-mute">Colour + gradient picker coming soon.</p>
         </div>
       </div>
+
+      {/* Mobile share bar */}
+      {profile?.username && (
+        <div className="lg:hidden pb-20">
+          <ShareLinkBar username={profile.username} />
+        </div>
+      )}
     </div>
   );
 }
