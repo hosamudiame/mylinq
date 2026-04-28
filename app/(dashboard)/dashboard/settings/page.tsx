@@ -30,10 +30,11 @@ export default function SettingsPage() {
 
   async function handleResetPassword() {
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user?.email) return;
+    const email = user?.email;
+    if (!email) return;
 
     startTransition(async () => {
-      const { error } = await supabase.auth.resetPasswordForEmail(user.email, {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/auth/callback?next=/dashboard/settings`,
       });
 
