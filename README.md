@@ -1,4 +1,4 @@
-# NaijaLinks
+# mylinqs
 
 A customisable link-in-bio landing page builder with real-time analytics, built for Nigerian content creators. See `../linkinbio-prd.md` for the full product spec.
 
@@ -51,7 +51,7 @@ proxy.ts                  → Next 16 proxy (session refresh + auth redirect)
 
 ## First-time setup
 
-Run these from inside `naijalinks/`:
+Run these from inside `mylinqs/`:
 
 ```bash
 # 1. Copy the env template and fill it in
@@ -95,7 +95,7 @@ vercel link
 vercel env pull .env.local --yes      # refresh local values later
 ```
 
-Because the app root is `naijalinks/` (the repo root holds the PRD), set the **Root Directory** to `naijalinks` when you create the Vercel project.
+Because the app root is `mylinqs/` (the repo root holds the PRD), set the **Root Directory** to `mylinqs` when you create the Vercel project.
 
 ## Auth model
 
@@ -123,3 +123,4 @@ Click and pageview beacons are sent from the public page via `navigator.sendBeac
 - Email confirmation copy and branded templates in Resend.
 - Legal pages: `/privacy`, `/terms`.
 - Feature flags for the Definition-of-Done checklist in the PRD.
+ PRD.

@@ -30,7 +30,7 @@ Nigerian content creators — YouTubers, Instagram influencers, podcasters, and 
 
 ### 1. Profile Page Builder
 
-Creator gets a unique URL (`linktree.ng/username`). They can add a profile photo, display name, short bio, and a background colour or gradient. No design skills required.
+Creator gets a unique URL (`mylinqs.ng/username`). They can add a profile photo, display name, short bio, and a background colour or gradient. No design skills required.
 
 ### 2. Link Management
 

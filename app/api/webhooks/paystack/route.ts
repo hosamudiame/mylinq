@@ -1,7 +1,7 @@
 import { NextResponse, after } from "next/server";
 import { verifyWebhookSignature } from "@/lib/paystack";
 import { createServiceRoleClient } from "@/lib/supabase/server";
-import { sendPaymentFailedEmail, sendReceiptEmail } from "@/lib/resend";
+import { sendPaymentFailedEmail, sendReceiptEmail, sendCancellationEmail } from "@/lib/resend";
 
 /**
  * Paystack webhook handler.
@@ -81,6 +81,10 @@ export async function POST(request: Request) {
           .from("subscriptions")
           .update({ status: "cancelled" })
           .eq("paystack_subscription_code", event.data.subscription_code);
+
+        if (event.data.customer?.email) {
+          await sendCancellationEmail({ to: event.data.customer.email });
+        }
         break;
       }
 

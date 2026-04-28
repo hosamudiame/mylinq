@@ -1,16 +1,8 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/supabase/require-user";
 import { createClient } from "@/lib/supabase/server";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { PLANS, formatNaira } from "@/lib/paystack";
+import { PLANS } from "@/lib/paystack";
+import { PlanCard } from "./plan-card";
 
 export const metadata: Metadata = { title: "Billing" };
 
@@ -22,7 +14,7 @@ export default async function BillingPage() {
     .from("profiles")
     .select("plan")
     .eq("id", user.id)
-    .single();
+    .maybeSingle();
 
   const { data: subscription } = await supabase
     .from("subscriptions")
@@ -32,50 +24,43 @@ export default async function BillingPage() {
     .limit(1)
     .maybeSingle();
 
+  const isPro = profile?.plan === "pro";
+
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Billing</h1>
-        <p className="text-sm text-muted-foreground">
-          All prices in Naira. Pay with your debit card, bank transfer, or
-          USSD via Paystack.
+        <h1 className="font-space font-semibold text-ink text-2xl" style={{ letterSpacing: "-0.03em" }}>
+          Billing
+        </h1>
+        <p className="text-sm text-mute mt-1">
+          All prices in Naira. Pay with your debit card, bank transfer, or USSD via Paystack.
         </p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            Current plan
-            <Badge variant={profile?.plan === "pro" ? "default" : "secondary"}>
-              {profile?.plan?.toUpperCase() ?? "FREE"}
-            </Badge>
-          </CardTitle>
-          <CardDescription>
+      {/* Current plan */}
+      <div className="bg-paper border border-line rounded-2xl p-6 flex items-center justify-between gap-4">
+        <div>
+          <p className="text-sm text-mute mb-1">Current plan</p>
+          <p className="font-space font-semibold text-ink text-lg" style={{ letterSpacing: "-0.02em" }}>
+            {profile?.plan?.toUpperCase() ?? "FREE"}
+          </p>
+          <p className="text-sm text-mute mt-1">
             {subscription?.current_period_end
               ? `Renews ${new Date(subscription.current_period_end).toLocaleDateString("en-NG")}`
-              : "You are on the free plan."}
-          </CardDescription>
-        </CardHeader>
-      </Card>
+              : isPro ? "Professional plan active." : "You are on the free plan."}
+          </p>
+        </div>
+        <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
+          isPro ? "bg-accent-tint text-accent-electric" : "bg-surface-low text-mute"
+        }`}>
+          {isPro ? "Pro" : "Free"}
+        </span>
+      </div>
 
+      {/* Plan cards */}
       <div className="grid gap-4 sm:grid-cols-2">
         {Object.values(PLANS).map((plan) => (
-          <Card key={plan.code}>
-            <CardHeader>
-              <CardTitle>{plan.name}</CardTitle>
-              <CardDescription>
-                <span className="text-2xl font-semibold text-foreground">
-                  {formatNaira(plan.amount_kobo)}
-                </span>
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button className="w-full" disabled>
-                {/* TODO: wire to /api/billing/checkout */}
-                Upgrade (coming soon)
-              </Button>
-            </CardContent>
-          </Card>
+          <PlanCard key={plan.code} plan={plan} isPro={isPro} />
         ))}
       </div>
     </div>

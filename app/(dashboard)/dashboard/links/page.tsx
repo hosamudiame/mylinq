@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/supabase/require-user";
 import { createClient } from "@/lib/supabase/server";
-import { Card, CardContent } from "@/components/ui/card";
 import { FREE_PLAN_LINK_LIMIT } from "@/lib/constants";
 import { AddLinkDialog } from "./add-link-dialog";
+import { LinkList } from "./_components/link-list";
 
 export const metadata: Metadata = { title: "Links" };
 
@@ -19,7 +19,7 @@ export default async function LinksPage() {
 
   const { data: links } = await supabase
     .from("links")
-    .select("id, title, url, is_enabled, position, click_count")
+    .select("*")
     .eq("profile_id", user.id)
     .order("position", { ascending: true });
 
@@ -31,8 +31,10 @@ export default async function LinksPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Your links</h1>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="font-space font-semibold text-ink text-2xl" style={{ letterSpacing: "-0.03em" }}>
+            Your links
+          </h1>
+          <p className="text-sm text-mute mt-1">
             {isFree
               ? `${linkCount} / ${FREE_PLAN_LINK_LIMIT} links on the free plan`
               : `${linkCount} links`}
@@ -41,34 +43,15 @@ export default async function LinksPage() {
         <AddLinkDialog disabled={atLimit} />
       </div>
 
-      {/* TODO: swap for the interactive drag-and-drop list once reorder is wired. */}
       {linkCount === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center gap-2 py-16 text-center">
-            <p className="font-medium">No links yet</p>
-            <p className="text-sm text-muted-foreground">
-              Add your first link so your audience has somewhere to land.
-            </p>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="flex flex-col gap-2">
-          {links!.map((link) => (
-            <Card key={link.id}>
-              <CardContent className="flex items-center justify-between gap-4 p-4">
-                <div className="flex flex-col">
-                  <span className="font-medium">{link.title}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {link.url}
-                  </span>
-                </div>
-                <span className="text-xs text-muted-foreground">
-                  {link.click_count} clicks
-                </span>
-              </CardContent>
-            </Card>
-          ))}
+        <div className="bg-paper border border-line rounded-2xl flex flex-col items-center justify-center gap-2 py-20 text-center">
+          <p className="font-semibold text-ink">No links yet</p>
+          <p className="text-sm text-mute max-w-xs">
+            Add your first link so your audience has somewhere to land.
+          </p>
         </div>
+      ) : (
+        <LinkList initialLinks={links!} plan={profile?.plan ?? "free"} />
       )}
     </div>
   );

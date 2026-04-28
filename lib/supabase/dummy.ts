@@ -12,7 +12,7 @@ const DUMMY_USER = {
   id: "00000000-0000-0000-0000-000000000001",
   aud: "authenticated",
   role: "authenticated",
-  email: "demo@naijalinks.ng",
+  email: "demo@mylinqs.ng",
   phone: "",
   created_at: "2026-04-01T00:00:00.000Z",
   updated_at: "2026-04-01T00:00:00.000Z",

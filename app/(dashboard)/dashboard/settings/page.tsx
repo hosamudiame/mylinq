@@ -1,53 +1,220 @@
-import type { Metadata } from "next";
-import { requireUser } from "@/lib/supabase/require-user";
-import { createClient } from "@/lib/supabase/server";
+"use client";
+
+import { useState, useTransition } from "react";
+import { 
+  ShieldCheck, 
+  Lock, 
+  AlertTriangle,
+  Bell,
+  Camera,
+  PlayCircle,
+  Music,
+  Share2
+} from "lucide-react";
+import { toast } from "sonner";
+import { createClient } from "@/lib/supabase/browser";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
 
-export const metadata: Metadata = { title: "Settings" };
+export default function SettingsPage() {
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [pending, startTransition] = useTransition();
+  const supabase = createClient();
 
-export default async function SettingsPage() {
-  const user = await requireUser();
-  const supabase = await createClient();
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("username, display_name")
-    .eq("id", user.id)
-    .single();
+  async function handleResetPassword() {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user?.email) return;
+
+    startTransition(async () => {
+      const { error } = await supabase.auth.resetPasswordForEmail(user.email, {
+        redirectTo: `${window.location.origin}/auth/callback?next=/dashboard/settings`,
+      });
+
+      if (error) {
+        toast.error(error.message);
+      } else {
+        toast.success("Password reset email sent!");
+      }
+    });
+  }
+
+  async function handleDeleteAccount() {
+    startTransition(async () => {
+      toast.error("Account deletion requires additional verification. Please contact support.");
+      setIsDeleting(false);
+    });
+  }
+
+  const integrations = [
+    { 
+      name: "Instagram", 
+      icon: Camera, 
+      color: "text-pink-600", 
+      bg: "bg-pink-50",
+      description: "Auto-reply to comments and shoppable posts."
+    },
+    { 
+      name: "TikTok", 
+      icon: Music, 
+      color: "text-zinc-900", 
+      bg: "bg-zinc-100",
+      description: "Compare analytics and sync content."
+    },
+    { 
+      name: "YouTube", 
+      icon: PlayCircle, 
+      color: "text-red-600", 
+      bg: "bg-red-50",
+      description: "Display latest videos on your profile."
+    },
+  ];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
-        <p className="text-sm text-muted-foreground">
-          Account details and preferences.
-        </p>
+        <h1 className="font-space font-semibold text-ink text-2xl" style={{ letterSpacing: "-0.03em" }}>
+          Settings
+        </h1>
+        <p className="text-sm text-mute mt-1">Manage your security, integrations, and preferences.</p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Account</CardTitle>
-          <CardDescription>Username and display name.</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2 text-sm">
-          <div>
-            <span className="text-muted-foreground">Email:</span> {user.email}
+      <div className="grid gap-8">
+        {/* Integrations Card */}
+        <div className="bg-paper border border-line rounded-2xl overflow-hidden">
+          <div className="px-6 py-5 border-b border-line bg-zinc-50/50 flex items-center gap-3">
+            <Share2 className="h-5 w-5 text-ink" />
+            <h2 className="font-space font-semibold text-ink" style={{ letterSpacing: "-0.02em" }}>Integrations</h2>
           </div>
-          <div>
-            <span className="text-muted-foreground">Username:</span>{" "}
-            {profile?.username}
+          <div className="p-6">
+            <p className="text-sm text-mute mb-6 px-2">
+              Display your social content, compare your analytics, create shoppable posts, and auto-reply to comments.
+            </p>
+            <div className="grid gap-3">
+              {integrations.map((app) => (
+                <div key={app.name} className="flex items-center justify-between p-4 bg-zinc-50/30 border border-line/50 rounded-xl">
+                  <div className="flex items-center gap-4 min-w-0">
+                    <div className={`w-10 h-10 rounded-lg ${app.bg} ${app.color} flex items-center justify-center border border-line/20 shrink-0`}>
+                      <app.icon className="h-5 w-5" />
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-sm font-semibold text-ink truncate">{app.name}</span>
+                      <span className="text-[11px] text-mute truncate">{app.description}</span>
+                    </div>
+                  </div>
+                  <button className="h-8 px-4 bg-white border border-line rounded-lg text-[12px] font-bold text-ink hover:border-ink transition-all active:scale-95 shrink-0">
+                    Connect
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
-          <div>
-            <span className="text-muted-foreground">Display name:</span>{" "}
-            {profile?.display_name ?? "—"}
+        </div>
+
+        {/* Security Card */}
+        <div className="bg-paper border border-line rounded-2xl overflow-hidden">
+          <div className="px-6 py-5 border-b border-line bg-zinc-50/50 flex items-center gap-3">
+            <ShieldCheck className="h-5 w-5 text-ink" />
+            <h2 className="font-space font-semibold text-ink" style={{ letterSpacing: "-0.02em" }}>Account Security</h2>
           </div>
-        </CardContent>
-      </Card>
+          <div className="divide-y divide-line">
+            <div className="flex items-center justify-between px-8 py-5 transition-colors hover:bg-zinc-50/30">
+              <div className="flex flex-col">
+                <span className="text-sm font-semibold text-mute">Password</span>
+                <span className="text-[13px] font-bold text-ink">Update your security</span>
+              </div>
+              <button 
+                onClick={handleResetPassword}
+                disabled={pending}
+                className="h-8 px-4 bg-white border border-line rounded-lg text-[12px] font-bold text-ink hover:border-ink transition-all active:scale-95 disabled:opacity-50"
+              >
+                Change
+              </button>
+            </div>
+            <div className="flex items-center justify-between px-8 py-5 transition-colors hover:bg-zinc-50/30">
+              <div className="flex flex-col">
+                <span className="text-sm font-semibold text-mute">Two-Factor Auth</span>
+                <span className="text-[13px] font-bold text-ink">Extra protection</span>
+              </div>
+              <Switch disabled />
+            </div>
+          </div>
+        </div>
+
+        {/* Preferences Card */}
+        <div className="bg-paper border border-line rounded-2xl overflow-hidden">
+          <div className="px-6 py-5 border-b border-line bg-zinc-50/50 flex items-center gap-3">
+            <Bell className="h-5 w-5 text-ink" />
+            <h2 className="font-space font-semibold text-ink" style={{ letterSpacing: "-0.02em" }}>Preferences</h2>
+          </div>
+          <div className="divide-y divide-line">
+            <div className="flex items-center justify-between px-8 py-5 transition-colors hover:bg-zinc-50/30">
+              <span className="text-sm font-semibold text-mute">Marketing Emails</span>
+              <Switch defaultChecked />
+            </div>
+            <div className="flex items-center justify-between px-8 py-5 transition-colors hover:bg-zinc-50/30">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-semibold text-mute">Show mylinqs Branding</span>
+                <span className="text-[9px] font-bold uppercase tracking-wider text-accent-electric bg-accent-tint px-1.5 py-0.5 rounded">Pro</span>
+              </div>
+              <Switch disabled />
+            </div>
+          </div>
+        </div>
+
+        {/* Danger Zone */}
+        <div className="bg-paper border border-red-100 rounded-2xl overflow-hidden">
+          <div className="px-6 py-5 border-b border-red-100 bg-red-50/50 flex items-center gap-3">
+            <AlertTriangle className="h-5 w-5 text-red-600" />
+            <h2 className="font-space font-semibold text-red-600" style={{ letterSpacing: "-0.02em" }}>Danger Zone</h2>
+          </div>
+          <div className="px-8 py-6 flex items-center justify-between">
+            <div className="flex flex-col">
+              <span className="text-sm font-semibold text-red-600">Delete Account</span>
+              <span className="text-[13px] text-mute">Irreversible account removal</span>
+            </div>
+            <button 
+              onClick={() => setIsDeleting(true)}
+              className="h-10 px-6 bg-red-500 text-white rounded-xl text-sm font-bold hover:bg-red-600 transition-all active:scale-95 shadow-lg shadow-red-500/10"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <Dialog open={isDeleting} onOpenChange={setIsDeleting}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Delete account</DialogTitle>
+            <DialogDescription>
+              Are you absolutely sure? This will delete your profile, links, and analytics forever.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <button
+              onClick={() => setIsDeleting(false)}
+              disabled={pending}
+              className="h-10 px-5 rounded-xl text-sm font-semibold text-mute hover:text-ink hover:bg-surface-low transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleDeleteAccount}
+              disabled={pending}
+              className="h-10 px-5 bg-red-500 text-white rounded-xl text-sm font-semibold hover:bg-red-600 transition-colors disabled:opacity-60"
+            >
+              {pending ? "Deleting…" : "Delete"}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

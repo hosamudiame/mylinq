@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/supabase/require-user";
 import { createClient } from "@/lib/supabase/server";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+
+import { ProBanner } from "../../_components/pro-banner";
 
 export const metadata: Metadata = { title: "Appearance" };
 
@@ -16,45 +11,45 @@ export default async function AppearancePage() {
   const supabase = await createClient();
   const { data: profile } = await supabase
     .from("profiles")
-    .select("display_name, bio, avatar_url, theme")
+    .select("display_name, bio, avatar_url, theme, plan")
     .eq("id", user.id)
     .single();
 
+  const isFree = profile?.plan === "free";
+
   return (
     <div className="flex flex-col gap-6">
+      {isFree && <ProBanner pageName="Appearance settings" />}
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Appearance</h1>
-        <p className="text-sm text-muted-foreground">
-          Customise how your public page looks.
-        </p>
+        <h1 className="font-space font-semibold text-ink text-2xl" style={{ letterSpacing: "-0.03em" }}>
+          Appearance
+        </h1>
+        <p className="text-sm text-mute mt-1">Customise how your public page looks.</p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Profile</CardTitle>
-          <CardDescription>
+      <div className="bg-paper border border-line rounded-2xl">
+        <div className="px-6 py-5 border-b border-line">
+          <h2 className="font-space font-semibold text-ink" style={{ letterSpacing: "-0.02em" }}>Profile</h2>
+          <p className="text-sm text-mute mt-0.5">
             Photo, display name, and bio shown at the top of your page.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {/* TODO: profile form — upload to Cloudflare R2, persist via server action */}
-          <pre className="rounded-md bg-muted p-4 text-xs text-muted-foreground">
+          </p>
+        </div>
+        <div className="p-6">
+          <pre className="rounded-xl bg-surface-low p-4 text-xs text-mute font-mono overflow-auto">
             {JSON.stringify(profile, null, 2)}
           </pre>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Theme</CardTitle>
-          <CardDescription>Background colour or gradient.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            Colour + gradient picker coming soon.
-          </p>
-        </CardContent>
-      </Card>
+      <div className="bg-paper border border-line rounded-2xl">
+        <div className="px-6 py-5 border-b border-line">
+          <h2 className="font-space font-semibold text-ink" style={{ letterSpacing: "-0.02em" }}>Theme</h2>
+          <p className="text-sm text-mute mt-0.5">Background colour or gradient.</p>
+        </div>
+        <div className="p-6">
+          <p className="text-sm text-mute">Colour + gradient picker coming soon.</p>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,4 @@
--- NaijaLinks initial schema
+-- mylinqs initial schema
 -- Run with: supabase db push   (or paste into the Supabase SQL editor)
 
 -- Supabase hosts extensions in the `extensions` schema. Include it in the
@@ -15,7 +15,7 @@ create type subscription_status as enum ('active', 'cancelled', 'past_due', 'pen
 
 -- ─── profiles ───────────────────────────────────────────────────────────────
 -- A profile is a 1:1 extension of auth.users. The username is the public
--- handle: naijalinks.ng/<username>.
+-- handle: mylinqs.ng/<username>.
 
 create table profiles (
   id           uuid primary key references auth.users(id) on delete cascade,

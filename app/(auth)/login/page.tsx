@@ -2,40 +2,31 @@ import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { LoginForm } from "./login-form";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "Log in" };
 
 export default function LoginPage() {
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>Welcome back</CardTitle>
-        <CardDescription>
-          Log in to manage your links and analytics.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        {/* LoginForm reads `?next=` via useSearchParams, which forces CSR
-            bailout — wrap it in a Suspense boundary so the shell can still
-            prerender. */}
-        <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+    <div className="w-full max-w-md">
+      <div className="bg-paper border border-line rounded-3xl p-10 shadow-sm">
+        <div className="mb-8">
+          <h1 className="font-space font-semibold text-ink mb-2" style={{ fontSize: 28, letterSpacing: "-0.03em" }}>
+            Welcome back
+          </h1>
+          <p className="text-mute text-sm">Log in to manage your links and analytics.</p>
+        </div>
+
+        <Suspense fallback={<div className="h-40 w-full rounded-xl bg-surface-low animate-pulse" />}>
           <LoginForm />
         </Suspense>
-        <p className="text-center text-sm text-muted-foreground">
+
+        <p className="text-center text-sm text-mute mt-6">
           New here?{" "}
-          <Link href="/signup" className="font-medium text-foreground">
+          <Link href="/signup" className="font-semibold text-accent-electric hover:underline">
             Create an account
           </Link>
         </p>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

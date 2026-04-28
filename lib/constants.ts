@@ -1,4 +1,4 @@
-export const APP_NAME = "NaijaLinks";
+export const APP_NAME = "mylinqs";
 export const APP_DESCRIPTION =
   "A customisable link-in-bio landing page builder with real-time analytics, built for Nigerian creators.";
 

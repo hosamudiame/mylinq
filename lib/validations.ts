@@ -59,6 +59,7 @@ export const signupSchema = z.object({
   email: z.string().email("Enter a valid email address"),
   password: z.string().min(8, "Password must be at least 8 characters"),
   username: usernameSchema,
+  bio: z.string().max(240, "Bio must be 240 characters or fewer").optional(),
 });
 
 export const loginSchema = z.object({

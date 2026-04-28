@@ -1,87 +1,119 @@
+import { ExternalLink, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import {
-  BarChart3,
-  CreditCard,
-  Globe,
-  Link as LinkIcon,
-  Palette,
-  Settings,
-} from "lucide-react";
 import { requireUser } from "@/lib/supabase/require-user";
 import { createClient } from "@/lib/supabase/server";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { APP_NAME } from "@/lib/constants";
 import { SignOutButton } from "./_components/signout-button";
-
-const nav = [
-  { href: "/dashboard/links", label: "Links", icon: LinkIcon },
-  { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3 },
-  { href: "/dashboard/appearance", label: "Appearance", icon: Palette },
-  { href: "/dashboard/domain", label: "Domain", icon: Globe },
-  { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
-  { href: "/dashboard/settings", label: "Settings", icon: Settings },
-];
+import { DashboardNav } from "./_components/dashboard-nav";
+import { MobileNav } from "./_components/mobile-nav";
+import { MobileHeader } from "./_components/mobile-header";
+import { PreviewSidebar } from "./_components/preview-sidebar";
+import { DashboardContent } from "./_components/dashboard-content";
 
 export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const user = await requireUser();
   const supabase = await createClient();
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("username, display_name")
-    .eq("id", user.id)
-    .single();
+  const [user, { data: profile }] = await Promise.all([
+    requireUser(),
+    supabase.from("profiles").select("username, display_name, plan").maybeSingle(),
+  ]);
 
-  const initial =
+  if (!user) return null;
+
+  const initial = (
     profile?.display_name?.charAt(0) ??
     profile?.username?.charAt(0) ??
     user.email?.charAt(0) ??
-    "?";
+    "?"
+  ).toUpperCase();
+
+  const username = profile?.username ?? undefined;
+  const displayName = profile?.display_name ?? undefined;
 
   return (
-    <div className="flex min-h-screen flex-1 flex-col">
-      <header className="border-b border-border/60">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-3">
-          <Link href="/dashboard" className="font-semibold tracking-tight">
-            {APP_NAME}
+    <div className="min-h-screen bg-white flex text-ink">
+      {/* Desktop sidebar */}
+      <aside className="hidden md:flex flex-col w-72 shrink-0 sticky top-0 h-screen border-r border-line bg-white">
+        {/* Logo */}
+        <div className="px-6 h-16 flex items-center border-b border-line shrink-0">
+          <Link
+            href="/dashboard"
+            className="font-space font-bold text-ink text-lg tracking-tight"
+          >
+            mylinqs<span className="text-accent-electric">.</span>
           </Link>
-          <div className="flex items-center gap-3">
-            {profile?.username ? (
-              <a
-                href={`/${profile.username}`}
-                target="_blank"
-                rel="noreferrer"
-                className="text-sm text-muted-foreground hover:text-foreground"
-              >
-                naijalinks.ng/{profile.username}
-              </a>
-            ) : null}
-            <Avatar className="h-8 w-8">
-              <AvatarFallback>{initial.toUpperCase()}</AvatarFallback>
-            </Avatar>
-            <SignOutButton />
-          </div>
         </div>
-      </header>
-      <div className="mx-auto flex w-full max-w-6xl flex-1 gap-8 px-6 py-8">
-        <aside className="hidden w-48 shrink-0 md:block">
-          <nav className="flex flex-col gap-1 text-sm">
-            {nav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="flex items-center gap-2 rounded-md px-3 py-2 text-muted-foreground hover:bg-muted hover:text-foreground"
-              >
-                <item.icon className="h-4 w-4" />
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        </aside>
-        <main className="flex-1">{children}</main>
+
+        {/* Identity */}
+        <div className="px-4 py-4 border-b border-line shrink-0">
+          <Link 
+            href="/dashboard/profile" 
+            className="flex items-center gap-3 group/id hover:bg-zinc-50 p-2 -m-2 rounded-xl transition-colors"
+          >
+            <div className="w-10 h-10 rounded-full bg-accent-electric text-white flex items-center justify-center font-space font-bold text-sm shrink-0">
+              {initial}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <p className="font-space font-semibold text-ink text-sm truncate leading-tight">
+                  {displayName ?? username ?? "Creator"}
+                </p>
+                {profile?.plan === "free" && (
+                  <span className="px-1 py-0.5 rounded-full bg-blue-50 text-[9px] font-bold text-blue-600 border border-blue-100 uppercase tracking-tight shrink-0 leading-none">
+                    Free
+                  </span>
+                )}
+              </div>
+              {username && (
+                <p className="text-xs text-mute truncate">mylinqs.ng/{username}</p>
+              )}
+            </div>
+            <ChevronRight className="h-4 w-4 text-mute-alt group-hover/id:text-ink transition-colors shrink-0" />
+          </Link>
+        </div>
+
+        {/* Nav */}
+        <div className="flex-1 p-4 overflow-y-auto">
+          <DashboardNav />
+        </div>
+
+        {/* Footer actions */}
+        <div className="p-4 border-t border-line space-y-1 shrink-0">
+          {username && (
+            <a
+              href={`/${username}`}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-accent-electric hover:bg-accent-tint transition-colors w-full"
+            >
+              <ExternalLink className="h-4 w-4 shrink-0" />
+              View my page
+            </a>
+          )}
+          <SignOutButton />
+        </div>
+      </aside>
+
+      {/* Right column */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Mobile header */}
+        <MobileHeader username={username} />
+
+        <div className="flex-1 flex overflow-hidden">
+          <DashboardContent>{children}</DashboardContent>
+
+          {/* Live Preview - Desktop only, hidden on specific pages */}
+          {username && <PreviewSidebar username={username} />}
+        </div>
+        
+        {/* Mobile Navigation - Fixed Bottom */}
+        <MobileNav 
+          initial={initial} 
+          username={username} 
+          displayName={displayName} 
+        />
       </div>
     </div>
   );

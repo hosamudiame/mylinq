@@ -1,7 +1,8 @@
 /.env
 /.env.example
 /.env.local
-/package.json
 /package-lock.json
 /.next/
 /node_modules/
+.DS_Store
+supabase/.temp/

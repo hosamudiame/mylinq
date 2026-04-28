@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/browser";
 
 export function SignOutButton() {
@@ -19,13 +18,12 @@ export function SignOutButton() {
   }
 
   return (
-    <Button
-      variant="ghost"
-      size="sm"
+    <button
       onClick={onClick}
       disabled={pending}
+      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-mute hover:text-ink hover:bg-surface-low transition-colors w-full disabled:opacity-50"
     >
       {pending ? "Signing out…" : "Sign out"}
-    </Button>
+    </button>
   );
 }

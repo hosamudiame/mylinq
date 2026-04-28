@@ -3,21 +3,22 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/supabase/require-user";
 import { createClient } from "@/lib/supabase/server";
-import { linkSchema } from "@/lib/validations";
+import { linkSchema, LinkInput } from "@/lib/validations";
 import { FREE_PLAN_LINK_LIMIT } from "@/lib/constants";
 
-export type CreateLinkState = { error?: string };
+export type ActionState = { error?: string };
 
 export async function createLink(
-  _prev: CreateLinkState,
+  _prev: ActionState,
   formData: FormData,
-): Promise<CreateLinkState> {
+): Promise<ActionState> {
   const user = await requireUser();
   const supabase = await createClient();
 
   const parsed = linkSchema.safeParse({
     title: formData.get("title"),
     url: formData.get("url"),
+    thumbnail_url: formData.get("thumbnail_url") || null,
     is_enabled: true,
   });
   if (!parsed.success) {
@@ -54,10 +55,76 @@ export async function createLink(
     profile_id: user.id,
     title: parsed.data.title,
     url: parsed.data.url,
+    thumbnail_url: parsed.data.thumbnail_url,
     position: nextPosition,
     is_enabled: parsed.data.is_enabled,
   });
   if (insertError) return { error: insertError.message };
+
+  revalidatePath("/dashboard/links");
+  return {};
+}
+
+export async function updateLink(
+  linkId: string,
+  data: Partial<LinkInput>,
+): Promise<ActionState> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  const { error } = await supabase
+    .from("links")
+    .update(data)
+    .eq("id", linkId)
+    .eq("profile_id", user.id);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/dashboard/links");
+  return {};
+}
+
+export async function toggleLink(
+  linkId: string,
+  isEnabled: boolean,
+): Promise<ActionState> {
+  return updateLink(linkId, { is_enabled: isEnabled });
+}
+
+export async function deleteLink(linkId: string): Promise<ActionState> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  const { error } = await supabase
+    .from("links")
+    .delete()
+    .eq("id", linkId)
+    .eq("profile_id", user.id);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/dashboard/links");
+  return {};
+}
+
+export async function reorderLinks(linkIds: string[]): Promise<ActionState> {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  // Sequential updates for simplicity.
+  // For production with many links, a stored procedure or bulk upsert would be better.
+  const updates = linkIds.map((id, index) =>
+    supabase
+      .from("links")
+      .update({ position: index })
+      .eq("id", id)
+      .eq("profile_id", user.id),
+  );
+
+  const results = await Promise.all(updates);
+  const error = results.find((r) => r.error)?.error;
+
+  if (error) return { error: error.message };
 
   revalidatePath("/dashboard/links");
   return {};

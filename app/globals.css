@@ -10,6 +10,21 @@
   --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, monospace;
   --font-heading: "Geist", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-space: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand design tokens */
+  --color-ink: #0A0A0B;
+  --color-ink-secondary: #1A1B1E;
+  --color-mute: #6B6E76;
+  --color-mute-alt: #9DA0A8;
+  --color-paper: #FFFFFF;
+  --color-bg-brand: #FAFAF9;
+  --color-bg-alt: #F0EFEC;
+  --color-line: #E6E5E1;
+  --color-line-alt: #D0CFCA;
+  --color-accent-electric: #3B5FFF;
+  --color-accent-tint: #EAF0FF;
+  --color-surface-low: #f3f4f3;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -127,4 +142,71 @@
   html {
     @apply font-sans;
   }
+}
+
+/* Landing page utilities */
+.hero-gradient {
+  background:
+    radial-gradient(circle at top right, rgba(59, 95, 255, 0.08), transparent 40%),
+    radial-gradient(circle at bottom left, rgba(59, 95, 255, 0.05), transparent 40%);
+}
+
+.content-container {
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 100px;
+  padding-right: 100px;
+}
+
+@media (max-width: 1280px) {
+  .content-container {
+    padding-left: 64px;
+    padding-right: 64px;
+  }
+}
+
+@media (max-width: 768px) {
+  .content-container {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+.checkmark-list li {
+  position: relative;
+}
+
+.checkmark-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 14px;
+  height: 8px;
+  border-left: 2px solid #3B5FFF;
+  border-bottom: 2px solid #3B5FFF;
+  transform: rotate(-45deg);
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+.price-tier {
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.price-tier:hover {
+  transform: translateY(-4px);
 }
